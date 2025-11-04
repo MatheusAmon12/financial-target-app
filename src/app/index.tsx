@@ -1,8 +1,10 @@
+import { Button } from "@/components/Button";
 import { HomeHeader } from "@/components/Home";
 import { List } from "@/components/List";
 import { Separator } from "@/components/Separator";
 import { Target } from "@/components/Target";
 import { colors } from "@/theme";
+import { router } from "expo-router";
 import { View } from "react-native";
 
 const summary = {
@@ -45,10 +47,19 @@ export default function Index() {
         emptyMessage="Nenhuma meta encontrada. Crie uma nova meta para começar"
         data={targets}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <Target data={item} />}
+        renderItem={({ item }) => (
+          <Target
+            data={item}
+            onPress={() => router.navigate(`/in-progress/${item.id}`)}
+          />
+        )}
         ItemSeparatorComponent={() => <Separator color={colors.gray[200]} />}
         containerStyle={{ paddingHorizontal: 24 }}
       />
+
+      <View style={{ padding: 24, paddingBottom: 32 }}>
+        <Button title="Nova Meta" onPress={() => router.navigate("/target")} />
+      </View>
     </View>
   );
 }

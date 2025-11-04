@@ -20,5 +20,9 @@ export const styles = StyleSheet.create({
     fontSize: 32,
     fontFamily: fontFamily.medium,
     color: colors.white,
-  }
+  },
+  summaryContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
 });
