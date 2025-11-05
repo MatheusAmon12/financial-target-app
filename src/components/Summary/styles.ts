@@ -11,9 +11,9 @@ export const styles = StyleSheet.create({
     gap: 5,
   },
   label: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fontFamily.regular,
-    color: colors.blue[300],
+    color: colors.white,
   },
   value: {
     fontSize: 18,
