@@ -1,0 +1,27 @@
+import { colors, fontFamily } from "@/theme";
+import { StyleSheet } from "react-native";
+
+export const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    height: 42,
+    width: "100%",
+    backgroundColor: colors.gray[100],
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  option: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    borderRadius: 8,
+    gap: 7,
+  },
+  title: {
+    fontSize: 14,
+    fontFamily: fontFamily.medium,
+    color: colors.gray[500],
+  },
+
+});

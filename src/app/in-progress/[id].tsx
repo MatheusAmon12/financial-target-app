@@ -1,10 +1,11 @@
+import { Button } from "@/components/Button";
 import { List } from "@/components/List";
 import { PageHeader } from "@/components/PageHeader";
 import { Progress } from "@/components/Progress";
 import { Transaction, TransactionProps } from "@/components/Transaction";
 import { TransactionTypes } from "@/utils/TransactionTypes";
 import { router, useLocalSearchParams } from "expo-router";
-import { Button, FlatList, Text, View } from "react-native";
+import { View } from "react-native";
 
 const details = {
   current: "R$ 580,00",
@@ -50,7 +51,12 @@ export default function Target() {
         renderItem={({ item }) => (
           <Transaction data={item} onRemove={() => {}} />
         )}
-        emptyMessage="Sem transações"
+        emptyMessage="Sem transações. Toque em nova transação para guardar o seu dinheiro."
+      />
+
+      <Button
+        title="Nova transação"
+        onPress={() => router.navigate(`/transaction/${id}`)}
       />
     </View>
   );
