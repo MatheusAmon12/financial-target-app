@@ -9,7 +9,7 @@ import {
   useTargetDatabase,
 } from "@/database/useTargetDatabase";
 import { colors } from "@/theme";
-import { formatCurrency, formatPercentage } from "@/utils/Formatters";
+import { formatCurrency, formatPercentage } from "@/utils/formatters";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StatusBar, View } from "react-native";

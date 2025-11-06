@@ -1,17 +1,19 @@
 import { Button } from "@/components/Button";
 import { List } from "@/components/List";
+import { Loading } from "@/components/Loading";
 import { PageHeader } from "@/components/PageHeader";
 import { Progress } from "@/components/Progress";
+import { TargetProps } from "@/components/Target";
 import { Transaction, TransactionProps } from "@/components/Transaction";
+import {
+  TargetResponse,
+  useTargetDatabase,
+} from "@/database/useTargetDatabase";
+import { formatCurrency } from "@/utils/formatters";
 import { TransactionTypes } from "@/utils/TransactionTypes";
-import { router, useLocalSearchParams } from "expo-router";
-import { View } from "react-native";
-
-const details = {
-  current: "R$ 580,00",
-  target: "R$ 1.790,00",
-  percentage: 25,
-};
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert, View } from "react-native";
 
 const transactions: TransactionProps[] = [
   {
@@ -30,19 +32,61 @@ const transactions: TransactionProps[] = [
 ];
 
 export default function Target() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [target, setTarget] = useState<TargetResponse | null | undefined>();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const targetDatabase = useTargetDatabase();
+
+  const targetDetails = async (): Promise<
+    TargetResponse | null | undefined
+  > => {
+    try {
+      setIsLoading(true);
+
+      const response = await targetDatabase.show(Number(id));
+
+      return response;
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível carregar os detalhes da meta.");
+      console.error("Error loading target details:", error);
+    }
+  };
+
+  const fetchData = async () => {
+    const [targetData] = await Promise.all([targetDetails()]);
+
+    setIsLoading(false);
+
+    setTarget(targetData);
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [id])
+  );
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   return (
     <View style={{ flex: 1, padding: 24, gap: 32 }}>
       <PageHeader
-        title="Apple Watch"
+        title={target?.name || "Meta"}
         rightButton={{
           icon: "edit",
-          onPress: () => {},
+          onPress: () => router.navigate(`/target?id=${id}`),
         }}
       />
 
-      <Progress data={details} />
+      <Progress
+        data={{
+          current: formatCurrency(target?.current || 0),
+          target: formatCurrency(target?.amount || 0),
+          percentage: target?.percentage || 0,
+        }}
+      />
 
       <List
         title="Transações"

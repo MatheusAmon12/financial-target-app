@@ -1,6 +1,6 @@
 import { useSQLiteContext } from "expo-sqlite";
 
-export type TargetCreator = {
+export type TargetCreate = {
   name: string;
   amount: number;
 };
@@ -15,10 +15,14 @@ export type TargetResponse = {
   updated_at: Date;
 };
 
+export type TargetUpdate = TargetCreate & {
+  id: number;
+};
+
 export function useTargetDatabase() {
   const db = useSQLiteContext();
 
-  async function create(data: TargetCreator) {
+  async function create(data: TargetCreate) {
     const statement = await db.prepareAsync(
       "INSERT INTO targets (name, amount) VALUES ($name, $amount);"
     );
@@ -26,6 +30,22 @@ export function useTargetDatabase() {
     statement.executeAsync({
       $name: data.name,
       $amount: data.amount,
+    });
+  }
+
+  async function update(data: TargetUpdate) {
+    const statement = await db.prepareAsync(`
+        UPDATE targets SET
+        name = $name,
+        amount = $amount,
+        updated_at = CURRENT_TIMESTAMP
+        WHERE id = $id;
+      `);
+
+    statement.executeAsync({
+      $name: data.name,
+      $amount: data.amount,
+      $id: data.id,
     });
   }
 
@@ -46,7 +66,7 @@ export function useTargetDatabase() {
     `);
   }
 
-  function show(id: string) {
+  function show(id: number) {
     return db.getFirstAsync<TargetResponse>(`
         SELECT 
             targets.id,
@@ -65,6 +85,7 @@ export function useTargetDatabase() {
   return {
     show,
     create,
+    update,
     listBySavedValue,
   };
 }

@@ -4,7 +4,7 @@ import { Input } from "@/components/Input";
 import { PageHeader } from "@/components/PageHeader";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 
 export default function Target() {
@@ -18,7 +18,7 @@ export default function Target() {
     setIsProcessing(true);
 
     if (id) {
-      return;
+      update();
     } else {
       create();
     }
@@ -39,7 +39,7 @@ export default function Target() {
       });
 
       setIsProcessing(false);
-      
+
       Alert.alert("Nova Meta", "Meta criada com sucesso!", [
         {
           text: "Ok",
@@ -54,6 +54,61 @@ export default function Target() {
       setIsProcessing(false);
     }
   };
+
+  const update = async () => {
+    try {
+      if (!name.trim() || !amount || amount <= 0) {
+        return Alert.alert(
+          "Atenção",
+          "Por favor, preencha todos os campos corretamente."
+        );
+      }
+
+      await targetDatabase.update({
+        id: Number(id),
+        amount,
+        name,
+      });
+
+      setIsProcessing(false);
+
+      Alert.alert("Meta Atualizada", "Meta atualizada com sucesso!", [
+        {
+          text: "Ok",
+          onPress: () => {
+            router.back();
+          },
+        },
+      ]);
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível atualizar a meta.");
+      console.error(error);
+      setIsProcessing(false);
+    }
+  };
+
+  const targetDetails = async (id: number) => {
+    try {
+      const response = await targetDatabase.show(id);
+
+      if (response) {
+        setName(response.name);
+        setAmount(response.amount);
+      }
+
+      setIsProcessing(false);
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível carregar os detalhes da meta.");
+      console.error(error);
+      setIsProcessing(false);
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      targetDetails(Number(id));
+    }
+  }, [id]);
 
   return (
     <View style={{ flex: 1, padding: 24 }}>
