@@ -49,6 +49,10 @@ export function useTargetDatabase() {
     });
   }
 
+  async function deleteTarget(id: number) {
+    await db.runAsync("DELETE FROM targets WHERE id = ?", id);
+  }
+
   function listBySavedValue() {
     return db.getAllAsync<TargetResponse>(`
         SELECT 
@@ -86,6 +90,7 @@ export function useTargetDatabase() {
     show,
     create,
     update,
+    deleteTarget,
     listBySavedValue,
   };
 }

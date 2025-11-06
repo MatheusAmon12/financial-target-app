@@ -24,6 +24,24 @@ export default function Target() {
     }
   };
 
+  const handleRemove = () => {
+    if (!id) {
+      return;
+    }
+
+    Alert.alert("Remover Meta", "Tem certeza que deseja remover esta meta?", [
+      {
+        text: "Cancelar",
+        style: "cancel",
+      },
+      {
+        text: "Remover",
+        style: "destructive",
+        onPress: () => deleteTarget(),
+      },
+    ]);
+  };
+
   const create = async () => {
     try {
       if (!name.trim() || !amount || amount <= 0) {
@@ -87,6 +105,29 @@ export default function Target() {
     }
   };
 
+  const deleteTarget = async () => {
+    try {
+      setIsProcessing(true);
+
+      await targetDatabase.deleteTarget(Number(id));
+
+      setIsProcessing(false);
+
+      Alert.alert("Meta Removida", "Meta removida com sucesso!", [
+        {
+          text: "Ok",
+          onPress: () => {
+            router.navigate("/");
+          },
+        },
+      ]);
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível deletar a meta.");
+      console.error(error);
+      setIsProcessing(false);
+    }
+  };
+
   const targetDetails = async (id: number) => {
     try {
       const response = await targetDatabase.show(id);
@@ -115,6 +156,14 @@ export default function Target() {
       <PageHeader
         title="Meta"
         subTitle="Economize para alcançar sua meta financeira."
+        rightButton={
+          id
+            ? {
+                icon: "delete",
+                onPress: () => handleRemove(),
+              }
+            : undefined
+        }
       />
 
       <View style={{ marginTop: 32, gap: 24 }}>
