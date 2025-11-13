@@ -86,11 +86,20 @@ export function useTargetDatabase() {
     `);
   }
 
+  function currentAmount(id: number) {
+    return db.getAllAsync<{ currentAmount: number }>(`
+        SELECT COALESCE(SUM(amount), 0) AS currentAmount 
+        FROM transactions
+        WHERE target_id = ${id}
+      `);
+  }
+
   return {
     show,
     create,
     update,
     deleteTarget,
     listBySavedValue,
+    currentAmount,
   };
 }
