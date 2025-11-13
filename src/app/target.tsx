@@ -117,7 +117,7 @@ export default function Target() {
         {
           text: "Ok",
           onPress: () => {
-            router.navigate("/");
+            router.replace("/");
           },
         },
       ]);

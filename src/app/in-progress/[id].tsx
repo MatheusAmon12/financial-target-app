@@ -9,33 +9,23 @@ import {
   TargetResponse,
   useTargetDatabase,
 } from "@/database/useTargetDatabase";
-import { formatCurrency } from "@/utils/formatters";
+import {
+  TransactionResponse,
+  useTransactionDatabase,
+} from "@/database/useTransactionDatabase";
+import { formatCurrency, formatDate } from "@/utils/formatters";
 import { TransactionTypes } from "@/utils/TransactionTypes";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 
-const transactions: TransactionProps[] = [
-  {
-    id: "1",
-    value: "R$ 20,00",
-    date: "12/04/2025",
-    description: "CDB de 110% do CDI",
-    type: TransactionTypes.OUTPUT,
-  },
-  {
-    id: "2",
-    value: "R$ 300,00",
-    date: "20/04/2025",
-    type: TransactionTypes.INPUT,
-  },
-];
-
 export default function Target() {
   const [isLoading, setIsLoading] = useState(false);
   const [target, setTarget] = useState<TargetResponse | null | undefined>();
+  const [transactions, setTransactions] = useState<TransactionProps[]>([]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const targetDatabase = useTargetDatabase();
+  const transactionDatabase = useTransactionDatabase();
 
   const targetDetails = async (): Promise<
     TargetResponse | null | undefined
@@ -52,12 +42,71 @@ export default function Target() {
     }
   };
 
+  const targetTransactions = async (): Promise<TransactionResponse[]> => {
+    try {
+      setIsLoading(true);
+
+      const response = await transactionDatabase.listByTargetId(Number(id));
+
+      return response;
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível carregar as transações da meta.");
+      console.error("Error loading target transactions:", error);
+      return [];
+    }
+  };
+
+  const removeTransaction = async (transactionId: number) => {
+    try {
+      setIsLoading(true);
+
+      await transactionDatabase.remove(transactionId);
+      await fetchData();
+
+      setIsLoading(false);
+    } catch (error) {
+      Alert.alert("Erro", "Não foi possível remover a transação.");
+      console.error("Error removing transaction:", error);
+    }
+  };
+
+  const handleRemoveTransaction = async (transactionId: number) => {
+    Alert.alert("Atenção", "Deseja remover esta transação?", [
+      {
+        text: "Cancelar",
+        style: "cancel",
+      },
+      {
+        text: "Remover",
+        style: "destructive",
+        onPress: async () => await removeTransaction(transactionId),
+      },
+    ]);
+  };
+
   const fetchData = async () => {
-    const [targetData] = await Promise.all([targetDetails()]);
+    const [targetData, transactionData] = await Promise.all([
+      targetDetails(),
+      targetTransactions(),
+    ]);
 
     setIsLoading(false);
 
     setTarget(targetData);
+    setTransactions(
+      transactionData.map((transaction) => ({
+        id: transaction.id.toString(),
+        amount: transaction.amount,
+        observation: transaction.observation,
+        date: formatDate(transaction.created_at),
+        type:
+          transaction.amount > 0
+            ? TransactionTypes.INPUT
+            : TransactionTypes.OUTPUT,
+        value: formatCurrency(transaction.amount),
+        description: transaction.observation || "",
+      }))
+    );
   };
 
   useFocusEffect(
@@ -93,7 +142,10 @@ export default function Target() {
         data={transactions}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Transaction data={item} onRemove={() => {}} />
+          <Transaction
+            data={item}
+            onRemove={() => handleRemoveTransaction(Number(item.id))}
+          />
         )}
         emptyMessage="Sem transações. Toque em nova transação para guardar o seu dinheiro."
       />
