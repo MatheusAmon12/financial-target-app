@@ -29,7 +29,7 @@ export default function Index() {
 
   const loadTargets = async (): Promise<TargetProps[] | undefined> => {
     try {
-      const response = await targetDatabase.listBySavedValue();
+      const response = await targetDatabase.listByClosestTarget();
 
       return response.map((item: TargetResponse) => ({
         id: String(item.id),

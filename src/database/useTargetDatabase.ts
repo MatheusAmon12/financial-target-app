@@ -53,7 +53,7 @@ export function useTargetDatabase() {
     await db.runAsync("DELETE FROM targets WHERE id = ?", id);
   }
 
-  function listBySavedValue() {
+  function listByClosestTarget() {
     return db.getAllAsync<TargetResponse>(`
         SELECT 
             targets.id,
@@ -66,7 +66,7 @@ export function useTargetDatabase() {
         FROM targets    
         LEFT JOIN transactions ON targets.id = transactions.target_id
         GROUP BY targets.id, targets.name, targets.amount
-        ORDER BY current DESC;
+        ORDER BY percentage DESC;
     `);
   }
 
@@ -99,7 +99,7 @@ export function useTargetDatabase() {
     create,
     update,
     deleteTarget,
-    listBySavedValue,
+    listByClosestTarget,
     currentAmount,
   };
 }
