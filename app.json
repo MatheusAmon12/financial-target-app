@@ -20,6 +20,12 @@
     "ios": {
       "bundleIdentifier": "com.matheusf.target",
       "icon": "./assets/ios-icon.png"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "649d1d69-4428-48d2-8170-c0d5f4871080"
+      }
     }
   }
 }
