@@ -4,6 +4,7 @@ import { Input } from "@/components/Input";
 import { PageHeader } from "@/components/PageHeader";
 import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { router, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Alert, View } from "react-native";
 
@@ -153,6 +154,8 @@ export default function Target() {
 
   return (
     <View style={{ flex: 1, padding: 24 }}>
+      <StatusBar style="dark" />
+
       <PageHeader
         title="Meta"
         subTitle="Economize para alcançar sua meta financeira."

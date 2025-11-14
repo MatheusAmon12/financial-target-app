@@ -8,6 +8,7 @@ import { useTargetDatabase } from "@/database/useTargetDatabase";
 import { useTransactionDatabase } from "@/database/useTransactionDatabase";
 import { TransactionTypes } from "@/utils/TransactionTypes";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useState } from "react";
 import { Alert, View } from "react-native";
 
@@ -71,7 +72,7 @@ export default function Target() {
 
       const response = await targetDatabase.currentAmount(Number(id));
       setCurrentAmount(response?.[0]?.currentAmount);
-      
+
       setIsLoading(false);
     } catch (error) {
       console.error("Error fetching current amount:", error);
@@ -91,6 +92,8 @@ export default function Target() {
 
   return (
     <View style={{ flex: 1, padding: 24 }}>
+      <StatusBar style="dark" />
+
       <PageHeader
         title="Nova Transação"
         subTitle="A cada valor guardado você fica mais próximo da sua meta. Se esforce para guardar e evitar retirar."
