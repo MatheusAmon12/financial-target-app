@@ -15,6 +15,12 @@ export type TransactionResponse = {
   updated_at: Date;
 };
 
+export type TransactionSummaryResponse = {
+  input: number;
+  output: number;
+  total: number;
+};
+
 export function useTransactionDatabase() {
   const db = useSQLiteContext();
 
@@ -58,9 +64,20 @@ export function useTransactionDatabase() {
     );
   }
 
+  function summary(): Promise<TransactionSummaryResponse[]> {
+    return db.getAllAsync<TransactionSummaryResponse>(`
+        SELECT 
+          COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), 0) AS input,
+          COALESCE(SUM(CASE WHEN amount < 0 THEN amount ELSE 0 END), 0) AS output,
+          COALESCE(SUM(amount), 0) AS total
+        FROM transactions;
+      `);
+  }
+
   return {
     create,
     remove,
     listByTargetId,
+    summary,
   };
 }

@@ -1,5 +1,5 @@
 import { Button } from "@/components/Button";
-import { HomeHeader } from "@/components/Home";
+import { HomeHeader, HomeHeaderProps } from "@/components/Home";
 import { List } from "@/components/List";
 import { Loading } from "@/components/Loading";
 import { Separator } from "@/components/Separator";
@@ -8,30 +8,29 @@ import {
   TargetResponse,
   useTargetDatabase,
 } from "@/database/useTargetDatabase";
+import { useTransactionDatabase } from "@/database/useTransactionDatabase";
 import { colors } from "@/theme";
 import { formatCurrency, formatPercentage } from "@/utils/formatters";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StatusBar, View } from "react-native";
 
-const summary = {
-  total: "R$ 2.680,00",
-  input: { label: "Entradas", value: "R$ 5.000,00" },
-  output: { label: "Saídas", value: "R$ 2.320,00" },
-};
-
 export default function Index() {
   const [targets, setTargets] = useState<TargetProps[]>([]);
+  const [summaryData, setSummaryData] = useState<HomeHeaderProps>({
+    total: formatCurrency(0),
+    input: { label: "Entradas", value: formatCurrency(0) },
+    output: { label: "Saídas", value: formatCurrency(0) },
+  });
   const [isLoading, setIsLoading] = useState(false);
 
   const targetDatabase = useTargetDatabase();
+  const transactionDatabase = useTransactionDatabase();
 
   const loadTargets = async (): Promise<TargetProps[] | undefined> => {
     try {
-      setIsLoading(true);
       const response = await targetDatabase.listBySavedValue();
 
-      setIsLoading(false);
       return response.map((item: TargetResponse) => ({
         id: String(item.id),
         name: item.name,
@@ -47,13 +46,41 @@ export default function Index() {
     }
   };
 
-  const fetchData = async () => {
-    const targetsData = await loadTargets();
+  const getSummary = async (): Promise<HomeHeaderProps | undefined> => {
+    try {
+      const response = await transactionDatabase.summary();
 
-    const [targets] = await Promise.all([targetsData]);
+      return {
+        total: formatCurrency(response[0].total),
+        input: {
+          label: "Entradas",
+          value: formatCurrency(response[0].input),
+        },
+        output: {
+          label: "Saídas",
+          value: formatCurrency(Math.abs(response[0].output)),
+        },
+      };
+    } catch (error) {
+      console.error("Error fetching summary:", error);
+    }
+  };
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    const targetsData = loadTargets();
+    const summaryData = getSummary();
+
+    const [targets, summary] = await Promise.all([targetsData, summaryData]);
+
+    setIsLoading(false);
 
     if (targets) {
       setTargets(targets);
+    }
+
+    if (summary) {
+      setSummaryData(summary);
     }
   };
 
@@ -70,7 +97,7 @@ export default function Index() {
   return (
     <View style={{ flex: 1 }}>
       <StatusBar barStyle="light-content" />
-      <HomeHeader data={summary} />
+      <HomeHeader data={summaryData} />
 
       <List
         title="Metas"
