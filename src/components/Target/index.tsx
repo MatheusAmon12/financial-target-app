@@ -6,20 +6,23 @@ import {
 } from "react-native";
 import { styles } from "./styles";
 import { MaterialIcons } from "@expo/vector-icons";
+import { ConcludedBadge } from "../ConcludedBadge";
+import { formatCurrency } from "@/utils/formatters";
 
 export type TargetProps = {
   id: string;
   name: string;
   percentage: string;
-  current: string;
-  target: string;
+  current: number;
+  target: number;
 };
 
 type Props = TouchableOpacityProps & {
   data: TargetProps;
+  showConcludedBadge?: boolean;
 };
 
-export function Target({ data, ...rest }: Props) {
+export function Target({ data, showConcludedBadge = false, ...rest }: Props) {
   return (
     <TouchableOpacity style={styles.container} {...rest}>
       <View style={styles.content}>
@@ -28,11 +31,15 @@ export function Target({ data, ...rest }: Props) {
         </Text>
 
         <Text style={styles.status}>
-          {data.percentage} · {data.current} de {data.target}
+          {data.percentage} · {formatCurrency(data.current)} de{" "}
+          {formatCurrency(data.target)}
         </Text>
       </View>
 
-      <MaterialIcons name="chevron-right" size={20} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        {showConcludedBadge && <ConcludedBadge />}
+        <MaterialIcons name="chevron-right" size={20} />
+      </View>
     </TouchableOpacity>
   );
 }

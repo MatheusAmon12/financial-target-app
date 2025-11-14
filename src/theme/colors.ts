@@ -16,6 +16,7 @@ export const colors = {
     600: "#767680",
   },
   green: {
+    100: "#d3f9d8",
     500: "#4AE124",
   },
   red: {

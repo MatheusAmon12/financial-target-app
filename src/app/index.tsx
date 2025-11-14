@@ -35,8 +35,8 @@ export default function Index() {
         id: String(item.id),
         name: item.name,
         percentage: formatPercentage(item.percentage),
-        current: formatCurrency(item.current),
-        target: formatCurrency(item.amount),
+        current: item.current,
+        target: item.amount,
       }));
     } catch (error) {
       Alert.alert("Erro", "Não foi possível carregar as metas.");
@@ -108,6 +108,7 @@ export default function Index() {
           <Target
             data={item}
             onPress={() => router.navigate(`/in-progress/${item.id}`)}
+            showConcludedBadge={item.current >= item.target}
           />
         )}
         ItemSeparatorComponent={() => <Separator color={colors.gray[200]} />}
